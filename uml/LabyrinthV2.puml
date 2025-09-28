@@ -1,0 +1,262 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam style strictuml
+hide empty members
+
+package Labyrinthe.src {
+
+    package controllers {
+        class GameSetUp {
+
+            + <<create>> GameSetUp()
+            + {static} loadTxt(txt : String) : String[]
+        }
+
+        class ObjectiveList {
+            - _objectivesNames : String[]
+
+            + <<create>> ObjectiveList()
+            + setObjectivesNames(players : List<Player>)
+            + addObjective(objective : Objective)
+            + getList() : Objective[]
+        }
+
+        class TileList {
+
+            + <<create>> TileList(objectiveList : ObjectiveList)
+            + getTileList() : Tile[]
+            + removeTile(i : Integer)
+            + randomTile() : Tile
+            + setObjective(objectiveList : ObjectiveList)
+        }
+
+        class GameFacade {
+            + <<create>> GameFacade()
+            + startGame()
+        }
+    }
+
+    package models {
+
+        class Labyrinth {
+
+            + <<create>> Labyrinth(tileList : TileList, objectiveList : ObjectiveList, playerList : Player[])
+            + defaultPlayerPosition(playerList : Player[])
+            + fillGrid(tileList : TileList)
+            + fillObjective(objectiveList : ObjectiveList)
+            - rotateTile(tileGrid : Tile[][])
+            + {static} getInstance(tileList : TileList, objectiveList : ObjectiveList, playerList : Player[])
+        }
+
+        enum TileType {
+            T,
+            Angle,
+            Straight
+        }
+
+        enum TileWayDirection {
+            Top,
+            Bot,
+            Left,
+            Right
+        }
+
+        package objectives {
+            class Objective {
+                - _name : String
+                - _image : BufferedImage
+                - _imagePath : String
+
+                + <<create>> Objective(name : String)
+                + getImage() : BufferedImage
+                + getImagePath() : String
+                + toString() : String
+            }
+        }
+
+        package players {
+            class Player {
+                - _imagePath : String
+                - _image : BufferedImage
+                - _positionX : Integer
+                - _positionY : Integer
+                - _startPositionX : Integer
+                - _startPositionY : Integer
+
+                + <<create>> Player(imagePath : String)
+                + setCurrentObjective(objective : Objective)
+                + getCurrentObjective() : Objective
+                + completeObjective(objective : Objective)
+                + getObjectivesLeft() : Objective[]
+                + getObjectivesLeftCount() : Integer
+                + getImagePath() : String
+                + setPosition(x : Integer, y : Integer)
+                + getPositionX() : Integer
+                + getPositionY() : Integer
+                + go(currentTile : Tile, nextTile : Tile, to : TileWayDirection)
+                + setStartPosition(x : Integer, y : Integer)
+                + testWin()
+            }
+        }
+
+        package tiles {
+            class Tile <<abstract>> {
+                # _top : Boolean
+                # _left : Boolean
+                # _right : Boolean
+                # _bot : Boolean
+                # _image : BufferedImage
+                # _imagePath : String
+                # _rotate : Integer
+
+                + {{abstract} initializeTile()
+                + rotateClockwiseTile() : Tile
+                + rotateCounterClockwise() : Tile
+                + setObjective(objective : Objective)
+                + isObjective() : Boolean
+                + getType() : TileType
+                + getImage() : BufferedImage
+                + getImagePath() : String
+                + getObj() : Objective
+                + isPlayerHere() : Boolean
+                + addPlayer(player : Player)
+                + removePlayer(player : Player[...])
+                + moveAllPlayer(x : Integer, y : Integer)
+                + autoRotate()
+                + testObjective() : Boolean
+                + getPlayerHere() : Player[]
+                + isOpen(to : TileOpen) : Boolean
+                + toggleOpen(to : TileOpen)
+                + ReOpenClosedPath()
+            }
+
+            class TileAngle extends Tile {
+                + <<create>> TileAngle()
+                + initializeTile()
+            }
+
+            class TileStraight extends Tile {
+                + <<create>> TileStraight()
+                + initializeTile()
+            }
+
+            class TileT extends Tile {
+                + <<create>> TileT()
+                + initializeTile()
+            }
+
+            class TileFactory {
+
+                + createT() : Tile
+                + createAngle() : Tile
+                + createStraight() : Tile
+            }
+        }
+
+        package strategies {
+            class MovementStrategy <<interface>> {
+                + moveTile(_tileGrid : Tile[1..7][1..7], _handTile : Tile, x : Integer, ui : UI)
+                + movePlayer(_playerList : Player[], _playerTurn : Integer, _tileGrid : Tile[][], ui : UI)
+            }
+
+            class MoveUpStrategy implements MovementStrategy {
+                + moveTile(_tileGrid : Tile[1..7][1..7], _handTile : Tile, x : Integer, ui : UI)
+                + movePlayer(_playerList : Player[], _playerTurn : Integer, _tileGrid : Tile[][], ui : UI)
+            }
+
+            class MoveDownStrategy implements MovementStrategy {
+                + moveTile(_tileGrid : Tile[1..7][1..7], _handTile : Tile, x : Integer, ui : UI)
+                + movePlayer(_playerList : Player[], _playerTurn : Integer, _tileGrid : Tile[][], ui : UI)
+            }
+
+            class MoveLeftStrategy implements MovementStrategy {
+                + moveTile(_tileGrid : Tile[1..7][1..7], _handTile : Tile, x : Integer, ui : UI)
+                + movePlayer(_playerList : Player[], _playerTurn : Integer, _tileGrid : Tile[][], ui : UI)
+            }
+
+            class MoveRightStrategy implements MovementStrategy {
+                + moveTile(_tileGrid : Tile[1..7][1..7], _handTile : Tile, x : Integer, ui : UI)
+                + movePlayer(_playerList : Player[], _playerTurn : Integer, _tileGrid : Tile[][], ui : UI)
+            }
+        }
+    }
+
+    package utils {
+        class ImageHelper {
+            + {static} merge(background : String, foregroundPaths : String...) : BufferedImage
+            + {static} rotate(original : BufferedImage, angle : Double) : BufferedImage
+            + {static} rotateClockwise(original : BufferedImage) : BufferedImage
+            + {static} rotateCounterClockwise(original : BufferedImage) : BufferedImage
+        }
+    }
+
+    package views {
+        class UI {
+            + <<create>> UI(tileGrid : Tile[][], playerList : Player[])
+            + playerArrowSetup()
+            + playerArrowActionSetup()
+            + createArrowPanel()
+            + updateUI()
+            + nextRound()
+            + setHandTile(temp : Tile)
+            + setTileGrid(tileGrid : Tile[][])
+            + setPlayerList(playerList : Player[])
+        }
+
+        class EndScene {
+            + <<create>> EndScene(winner : BufferedImage)
+        }
+    }
+
+    class Main {
+        + {static} main(args : String[])
+    }
+}
+
+Main ..> GameFacade : <<uses>>
+
+GameSetUp o--> "\n _tileList "TileList : initialise >
+GameSetUp o--> "\n _objectiveList "ObjectiveList : initialise >
+GameSetUp o--> "0..4\n _playerList" Player : crée >
+GameSetUp ..> Labyrinth : <<uses>>
+
+ObjectiveList o--> "0..24\n _objectiveList " Objective : contient >
+
+TileList o--> "0..24\n _tileList "Tile : contient >
+
+Labyrinth *--> "0..7 0..7\n _tileGrid "Tile : gère >
+Labyrinth o--> "\n _tileList " TileList : inclut >
+Labyrinth o--> "1\n _handTile" Tile : inclut >
+Labyrinth o--> "4\n _playerList" Player : inclut >
+Labyrinth o--> "\n _ui" UI : <<shows>>
+Labyrinth ..> Labyrinth
+Labyrinth ..> TileFactory : <<uses>>
+
+Tile o--> "1\n _objective" Objective : inclut >
+Tile o--> "0..\n _playerHere" Player : contient >
+Tile ..> TileWayDirection : <<uses>>
+Tile ..> ImageHelper : <<uses>>
+
+TileFactory ..> TileStraight : <<uses>>
+TileFactory .> TileAngle: <<uses>>
+TileFactory .> TileT : <<uses>>
+TileFactory .> Tile : <<uses>>
+
+Player o--> "1\n _currentObjective" Objective : collecte >
+Player o--> "0..\n _objectiveAlreadyTaken" Objective : collecte >
+Player o--> "0..\n _objectiveLeft" Objective : collecte >
+Player ..> Tile : <<uses>>
+Player ..> EndScene : <<shows>>
+
+UI o--> "4\n _playerList" Player : affiche >
+UI o--> "1\n _handTile" Tile : affiche >
+UI *--> "1..49 1..49\n _tileGrid" Tile : affiche >
+UI ..> MovementStrategy : <<uses>>
+
+EndScene ..> Labyrinth : <<uses>>
+
+GameFacade ..> GameSetUp : <<uses>>
+GameFacade ..> Labyrinth
+
+@enduml

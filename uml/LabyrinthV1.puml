@@ -1,0 +1,160 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam style strictuml
+hide empty members
+
+package Labyrinthe.src {
+
+    package controllers {
+        class GameSetUp {
+
+            + <<create>> GameSetUp()
+            + setPlayerHand(players : List<Player>)
+            + {static} loadTxt(txt : String) : List<String>
+            + showPlayerInfo()
+            + showObjectives()
+        }
+
+        class ObjectiveList {
+            - _objectivesNames : List<String>
+
+            + <<create>> ObjectiveList()
+            + setObjectivesNames(players : List<Player>)
+            + addObjective(objective : Objective)
+            + getList() : ArrayList<Objective>
+        }
+
+        class TileList {
+
+            + <<create>> TileList(objectiveList : ObjectiveList)
+            + getTileList() : ArrayList<Tile>
+            + removeTile(tile : Tile)
+            + removeTile(i : Integer)
+            + randomTile() : Tile
+            + setObjective(objectiveList : ObjectiveList)
+        }
+    }
+
+    package models {
+        class Board {
+        }
+
+        class Labyrinth {
+
+            + <<create>> Labyrinth(UI : UI, tileList : TileList)
+            + fillGrid(tileList : TileList)
+        }
+
+        class Player {
+
+            + <<create>> Player()
+            + setCurrentObjective(objective : Objective)
+            + getCurrentObjective() : Objective
+            + completeObjective(objective : Objective)
+            + hasCompletedAllObjectives() : Boolean
+            + getObjectivesAlreadyTaken() : List<Objective>
+            + getObjectivesLeft() : List<Objective>
+            + getObjectivesLeftCount() : Integer
+            + getObjectivesAlreadyTakenCount() : Integer
+        }
+
+        class Objective {
+            - _name : String
+            - _type : Type
+            - _image : BufferedImage
+            - _imagePath : String
+
+            + <<create>> Objective(name : String, type : Type)
+            + getName() : String
+            + getType() : Type
+            + getImage() : BufferedImage
+            + getImagePath() : String
+            + toString() : String
+        }
+
+        class Tile {
+            - _top : Boolean
+            - _left : Boolean
+            - _right : Boolean
+            - _bot : Boolean
+            - _image : BufferedImage
+            - _imagePath : String
+
+            + <<create>> Tile(type : TileType)
+            + initializeTile()
+            + rotateClockwiseTile() : Tile
+            + rotateCounterClockwise() : Tile
+            + setObjective(objective : Objective)
+            + isObjective() : Boolean
+            + getType() : TileType
+            + getImage() : BufferedImage
+            + getImagePath() : String
+            + getObj() : Objective
+        }
+
+        enum Type {
+            MONSTER,
+            TREASURE
+        }
+
+        enum TileType {
+            T,
+            Angle,
+            Straight
+        }
+    }
+
+    package utils {
+        class ImageHelper {
+            + {static} merge(background : String, foregroundPaths : String...) : BufferedImage
+            + {static} rotate(original : BufferedImage, angle : Double) : BufferedImage
+            + {static} rotateClockwise(original : BufferedImage) : BufferedImage
+            + {static} rotateCounterClockwise(original : BufferedImage) : BufferedImage
+        }
+    }
+
+    package views {
+        class UI extends JFrame {
+            + <<create>> UI()
+            + updateUI(tileGrid : Tile[][])
+            + moveTiles()
+        }
+    }
+
+    class Main {
+        + {static} main(args : String[])
+    }
+}
+
+Main ..> GameSetUp : <<uses>>
+Main ..> UI : <<uses>>
+
+GameSetUp o--> "\n _tileList "TileList : initialise >
+GameSetUp o--> "\n _objectiveList "ObjectiveList : initialise >
+GameSetUp o--> "0..4\n _playerList" Player : crée >
+GameSetUp ..> Labyrinth : <<uses>>
+
+ObjectiveList o--> "0..24\n _objectiveList " Objective : contient >
+TileList o--> "0..3\n _tileList "Tile : contient >
+
+Labyrinth *--> "0..7 0..7\n _tileGrid "Tile : gère >
+Labyrinth o--> Objective : intègre >
+
+Tile *--> "1\n _type" TileType : inclut >
+Tile o--> "1\n _objective" Objective : inclut >
+
+Player o--> "1\n _currentTarget" Objective : collecte >
+Player o--> "0..\n _targetAlreadyTaken" Objective : collecte >
+Player o--> "0..\n _targetLeft" Objective : collecte >
+Player ..> Tile : <<uses>>
+
+UI ..> Player : <<uses>>
+UI ..> Tile : <<uses>>
+UI ..> ObjectiveList : <<shows>>
+
+Objective o-> Type : définit
+
+Tile ..> ImageHelper : <<uses>>
+
+@enduml
